@@ -128,19 +128,28 @@ If the test fails, take Veltrox out again. The other projects keep running:
 sudo rm /etc/nginx/sites-enabled/veltrox-projects
 ```
 
-### Update later
+### Automatic updates
 
-On this PC run `npm run build`, then commit and push. On the VPS:
+The VPS looks at GitHub every 5 minutes. When there is new code on `main`, it installs it by itself. Set it up once:
 
 ```bash
 cd /var/www/veltrox-projects
 sudo git pull
-sudo composer install --no-dev --optimize-autoloader
-sudo -u www-data php artisan migrate --force
-sudo -u www-data php artisan optimize
+sudo install -m 755 deploy/veltrox-update.sh /usr/local/bin/veltrox-update
+sudo install -m 644 deploy/veltrox-update.cron /etc/cron.d/veltrox-update
+sudo veltrox-update now
 ```
 
-After every change of `.env`, run the last line again.
+From then on: on this PC run `npm run build`, then commit and push. That is all.
+
+- `sudo veltrox-update now` updates right away. `sudo tail -30 /var/log/veltrox-update.log` shows what happened.
+- The team login pauses for a moment during an update. Client links stay online.
+- If an update fails, the previous code comes back. Changes to the database stay, so test those on this PC first.
+- It waits while someone is uploading a folder, and it does nothing if files of the project were changed on the VPS.
+- Turn it off with `sudo rm /etc/cron.d/veltrox-update`.
+- Whoever can push to this repository can change the website. Use two-factor login on GitHub.
+
+Three things are never updated by themselves: `.env`, the Nginx file, and the update script. After a change of `.env`, run `sudo -u www-data php8.3 artisan optimize`. After a change of the script, run the two `install` lines again.
 
 ## Good to know
 

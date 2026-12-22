@@ -1,0 +1,4 @@
+# Copy to /etc/cron.d/veltrox-update. Updates Veltrox Projects when there is new code on GitHub.
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+MAILTO=""
+*/5 * * * * root /usr/local/bin/veltrox-update
