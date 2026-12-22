@@ -1,0 +1,68 @@
+{
+  "_measure-vuR11VOj.js": {
+    "file": "assets/measure-vuR11VOj.js",
+    "name": "measure",
+    "imports": [
+      "resources/js/app.tsx"
+    ]
+  },
+  "_rolldown-runtime-BLXQ4ufn.js": {
+    "file": "assets/rolldown-runtime-BLXQ4ufn.js",
+    "name": "rolldown-runtime"
+  },
+  "node_modules/@fontsource-variable/figtree/files/figtree-latin-ext-wght-normal.woff2": {
+    "file": "assets/figtree-latin-ext-wght-normal-DCwSJGxG.woff2",
+    "src": "node_modules/@fontsource-variable/figtree/files/figtree-latin-ext-wght-normal.woff2"
+  },
+  "node_modules/@fontsource-variable/figtree/files/figtree-latin-wght-normal.woff2": {
+    "file": "assets/figtree-latin-wght-normal-D_ZTVpCC.woff2",
+    "src": "node_modules/@fontsource-variable/figtree/files/figtree-latin-wght-normal.woff2"
+  },
+  "node_modules/framer-motion/dist/es/motion/features/drag-measure.mjs": {
+    "file": "assets/drag-measure-C5PyvQQL.js",
+    "name": "drag-measure",
+    "src": "node_modules/framer-motion/dist/es/motion/features/drag-measure.mjs",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.tsx",
+      "_measure-vuR11VOj.js"
+    ]
+  },
+  "node_modules/framer-motion/dist/es/motion/features/layout-fetched.mjs": {
+    "file": "assets/layout-fetched-CxcC2h7T.js",
+    "name": "layout-fetched",
+    "src": "node_modules/framer-motion/dist/es/motion/features/layout-fetched.mjs",
+    "isDynamicEntry": true,
+    "imports": [
+      "_rolldown-runtime-BLXQ4ufn.js",
+      "resources/js/app.tsx",
+      "_measure-vuR11VOj.js"
+    ]
+  },
+  "resources/css/app.css": {
+    "file": "assets/app-Bju30Wrv.css",
+    "name": "app",
+    "names": [
+      "app.css"
+    ],
+    "src": "resources/css/app.css",
+    "isEntry": true,
+    "assets": [
+      "assets/figtree-latin-ext-wght-normal-DCwSJGxG.woff2",
+      "assets/figtree-latin-wght-normal-D_ZTVpCC.woff2"
+    ]
+  },
+  "resources/js/app.tsx": {
+    "file": "assets/app-L_p0s0Cj.js",
+    "name": "app",
+    "src": "resources/js/app.tsx",
+    "isEntry": true,
+    "imports": [
+      "_rolldown-runtime-BLXQ4ufn.js"
+    ],
+    "dynamicImports": [
+      "node_modules/framer-motion/dist/es/motion/features/layout-fetched.mjs",
+      "node_modules/framer-motion/dist/es/motion/features/drag-measure.mjs"
+    ]
+  }
+}

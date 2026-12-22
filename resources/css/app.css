@@ -1,0 +1,29 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/figtree';
+
+@source '../views';
+
+@theme {
+    --font-sans: 'Figtree Variable', ui-sans-serif, system-ui, sans-serif;
+    --color-brand: #f7922f;
+    --color-brand-dark: #e07d18;
+    --color-brand-soft: #fff1e0;
+    --color-brand-ink: #7a4204;
+    --shadow-input: 0px 2px 3px -1px rgba(0, 0, 0, 0.1), 0px 1px 0px 0px rgba(25, 28, 33, 0.02), 0px 0px 0px 1px rgba(25, 28, 33, 0.12);
+    --animate-cell-ripple: cell-ripple var(--duration, 200ms) ease-out none 1 var(--delay, 0ms);
+
+    @keyframes cell-ripple {
+        0%, 100% { opacity: 0.4; }
+        50% { opacity: 0.8; }
+    }
+}
+
+@layer base {
+    body { @apply bg-neutral-100 font-sans text-neutral-800 antialiased; }
+    button:not(:disabled), label:has(input:not(:disabled)) { cursor: pointer; }
+    :focus-visible { @apply outline-2 outline-offset-2 outline-neutral-800; }
+
+    @media (prefers-reduced-motion: reduce) {
+        *, ::before, ::after { animation-duration: 1ms !important; transition-duration: 1ms !important; }
+    }
+}
