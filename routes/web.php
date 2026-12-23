@@ -19,7 +19,7 @@ Route::middleware(['auth', 'auth.session', EnsureActive::class])->group(function
 
     Route::get('/', [ProjectController::class, 'index'])->name('projects.index');
     Route::get('/projects/new', [UploadController::class, 'create'])->name('projects.create');
-    Route::get('/projects/{project}', [ProjectController::class, 'show'])->name('projects.show');
+    Route::get('/projects/{project}', [ProjectController::class, 'show'])->whereNumber('project')->name('projects.show');
     Route::get('/projects/{project}/replace', [UploadController::class, 'replace'])->name('projects.replace');
     Route::post('/projects/{project}/versions/{version}/live', [ProjectController::class, 'makeLive'])->scopeBindings();
 

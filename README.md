@@ -153,6 +153,8 @@ Three things are never updated by themselves: `.env`, the Nginx file, and the up
 
 ## Good to know
 
+- Neon is asked only when something changed. Everything else comes from the memory on the VPS (`app/Services/Remembered.php`), so pages stay fast while Neon sleeps. After a change made directly in the Neon console run `sudo -u www-data php8.3 artisan cache:clear remembered`.
+- On the VPS always run `artisan` as `www-data`. Files made by root cannot be read by the website, which makes it slow.
 - The last 5 versions of each project are kept (`KEEP_VERSIONS`). The biggest folder is 500 MB (`MAX_UPLOAD_MB`).
 - File types that may go online are listed in `config/veltrox.php`.
 - Forgot the admin password? Run `php artisan team:admin` with the same email.
