@@ -24,7 +24,7 @@ export class ApiError extends Error {
     }
 }
 
-export async function api<T>(method: string, url: string, body?: object | Blob): Promise<T> {
+export async function api<T>(method: string, url: string, body?: object | Blob, headers: Record<string, string> = {}): Promise<T> {
     const token = document.cookie.match(/(?:^|; )XSRF-TOKEN=([^;]+)/)?.[1] ?? '';
     const isBlob = body instanceof Blob;
     const response = await fetch(url, {
@@ -33,6 +33,7 @@ export async function api<T>(method: string, url: string, body?: object | Blob):
             Accept: 'application/json',
             'Content-Type': isBlob ? 'application/octet-stream' : 'application/json',
             'X-XSRF-TOKEN': decodeURIComponent(token),
+            ...headers,
         },
         body: body && (isBlob ? body : JSON.stringify(body)),
     });
@@ -64,6 +65,15 @@ export const withoutHidden = (files: FolderFile[]) => files.filter((f) => !HIDDE
 
 export const describe = (files: FolderFile[]) => files.map((f) => ({ path: f.path, size: f.file.size }));
 
+/** These are compressed already. */
+const PACKED = /\.(jpe?g|png|webp|gif|avif|woff2?|mp4|webm|mov|m4v|mp3|m4a|ogg|pdf|usdz|drc|ktx2|basis)$/i;
+
+async function pack(piece: Blob, path: string): Promise<{ body: Blob; headers?: Record<string, string> }> {
+    if (PACKED.test(path) || piece.size < 1024 || typeof CompressionStream === 'undefined') return { body: piece };
+    const small = await new Response(piece.stream().pipeThrough(new CompressionStream('gzip'))).blob();
+    return small.size < piece.size * 0.95 ? { body: small, headers: { 'Content-Encoding': 'gzip' } } : { body: piece };
+}
+
 const PARALLEL_FILES = 4;
 const RETRIES = 4;
 
@@ -83,13 +93,13 @@ export async function uploadFolder(
     let failed = false;
 
     const sendFile = async (index: number) => {
-        const { file } = files[index];
+        const { file, path } = files[index];
         let offset = 0;
         let tries = 0;
         while (offset < file.size && !failed) {
             try {
-                const piece = file.slice(offset, offset + chunk_bytes);
-                const { stored } = await api<{ stored: number }>('PUT', `/uploads/${token}/files/${index}?offset=${offset}`, piece);
+                const { body, headers } = await pack(file.slice(offset, offset + chunk_bytes), path);
+                const { stored } = await api<{ stored: number }>('PUT', `/uploads/${token}/files/${index}?offset=${offset}`, body, headers);
                 if (stored <= offset) throw new Error('No progress');
                 offset = stored;
                 tries = 0;

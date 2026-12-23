@@ -5,13 +5,15 @@ import AppLayout from '@/layouts/app-layout';
 import { dateTime, fileSize, plural, withoutProtocol } from '@/lib/utils';
 import type { Version } from '@/types';
 import { router } from '@inertiajs/react';
-import { IconExternalLink, IconFolderUp, IconPower } from '@tabler/icons-react';
+import { IconExternalLink, IconEye, IconFolderUp, IconPower } from '@tabler/icons-react';
 import { useState } from 'react';
 
 type Props = { project: { id: number; name: string; url: string; disabled: boolean; live_version_id: number }; versions: Version[] };
 
 export default function ShowProject({ project, versions }: Props) {
     const [busy, setBusy] = useState(false);
+    const [preview, setPreview] = useState(false);
+    const live = versions.find((version) => version.id === project.live_version_id);
     const options = { onStart: () => setBusy(true), onFinish: () => setBusy(false) };
 
     return (
@@ -48,6 +50,13 @@ export default function ShowProject({ project, versions }: Props) {
                     <div className="flex flex-col items-center gap-3 px-6 py-16 text-center text-neutral-700">
                         <IconPower size={32} className="text-neutral-500" />
                         <p>This project is disabled. The client sees “This page is not available”.</p>
+                    </div>
+                ) : !preview ? (
+                    <div className="flex flex-col items-center gap-3 px-6 py-16 text-center text-neutral-700">
+                        <Button onClick={() => setPreview(true)}>
+                            <IconEye size={18} /> Show client page
+                        </Button>
+                        {live && <p className="text-sm">Loads the whole page, {fileSize(live.size_bytes)}.</p>}
                     </div>
                 ) : (
                     <iframe key={project.live_version_id} title={`Live page of ${project.name}`} src={`${project.url}/`} allow="fullscreen" className="block h-[60vh] min-h-80 w-full bg-white" />

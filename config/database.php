@@ -35,13 +35,15 @@ return [
 
         'sqlite' => [
             'driver' => 'sqlite',
-            'database' => env('DB_DATABASE', database_path('database.sqlite')),
+            // On the VPS the file is in storage/, the only place where the website may write.
+            'database' => env('DB_DATABASE', env('APP_ENV') === 'production' ? storage_path('app/veltrox.sqlite') : database_path('database.sqlite')),
             'prefix' => '',
             'foreign_key_constraints' => env('DB_FOREIGN_KEYS', true),
-            'busy_timeout' => null,
-            'journal_mode' => null,
-            'synchronous' => null,
-            'transaction_mode' => 'DEFERRED',
+            // Several people can work at the same time: reading never waits, writing waits its turn.
+            'busy_timeout' => 5000,
+            'journal_mode' => 'wal',
+            'synchronous' => 'normal',
+            'transaction_mode' => 'IMMEDIATE',
         ],
 
         'mysql' => [
@@ -84,6 +86,7 @@ return [
             ]) : [],
         ],
 
+        // Neon: the safety copy, see "artisan neon:backup". It is only the main database when DB_CONNECTION is not sqlite.
         'pgsql' => [
             'driver' => 'pgsql',
             'url' => env('DB_URL'),

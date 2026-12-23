@@ -53,13 +53,6 @@ return [
             'lock_path' => storage_path('framework/cache/data'),
         ],
 
-        // Answers from the database, see App\Services\Remembered. Only the web server user may read the files.
-        'remembered' => [
-            'driver' => env('CACHE_STORE') === 'array' ? 'array' : 'file',
-            'path' => storage_path('framework/cache/remembered'),
-            'permission' => 0600,
-        ],
-
         'memcached' => [
             'driver' => 'memcached',
             'persistent_id' => env('MEMCACHED_PERSISTENT_ID'),

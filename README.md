@@ -151,10 +151,22 @@ From then on: on this PC run `npm run build`, then commit and push. That is all.
 
 Three things are never updated by themselves: `.env`, the Nginx file, and the update script. After a change of `.env`, run `sudo -u www-data php8.3 artisan optimize`. After a change of the script, run the two `install` lines again.
 
+### Database on the VPS, copy in Neon
+
+Neon is far away, so the site is much faster with its database on the VPS (one SQLite file, `storage/app/veltrox.sqlite`). Neon then gets a full copy every 12 hours. Switch once:
+
+```bash
+sudo bash /var/www/veltrox-projects/deploy/use-vps-database.sh
+```
+
+- Copy to Neon right now: `sudo -u www-data php8.3 artisan neon:backup`. What happened so far: `tail /var/www/veltrox-projects/storage/logs/neon-backup.log`.
+- Get the data back from Neon, for example on a new VPS: `sudo -u www-data php8.3 artisan neon:restore`. On a server that already has data add `--replace`.
+- Neon holds members, projects and versions, **not the uploaded folders**. Those are only in `storage/sites`, so also turn on VPS backups in hPanel.
+- After the switch do not change data in the Neon console: the next copy replaces it.
+
 ## Good to know
 
-- Neon is asked only when something changed. Everything else comes from the memory on the VPS (`app/Services/Remembered.php`), so pages stay fast while Neon sleeps. After a change made directly in the Neon console run `sudo -u www-data php8.3 artisan cache:clear remembered`.
-- On the VPS always run `artisan` as `www-data`. Files made by root cannot be read by the website, which makes it slow.
+- On the VPS always run `artisan` as `www-data`, because files made by root cannot be changed by the website.
 - The last 5 versions of each project are kept (`KEEP_VERSIONS`). The biggest folder is 500 MB (`MAX_UPLOAD_MB`).
 - File types that may go online are listed in `config/veltrox.php`.
 - Forgot the admin password? Run `php artisan team:admin` with the same email.

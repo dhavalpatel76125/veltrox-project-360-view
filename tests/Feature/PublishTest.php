@@ -188,6 +188,21 @@ class PublishTest extends TestCase
         $this->assertSame('0123456789', $this->live('club/index.html'));
     }
 
+    public function test_compressed_pieces_are_stored_unpacked(): void
+    {
+        config(['veltrox.chunk_bytes' => 1000]);
+        $page = '<h1>Club</h1>'.str_repeat('0123456789', 150);
+        $token = $this->start(['club/index.html' => $page], ['name' => 'Club', 'main' => 'index.html'])->json('token');
+        $packed = fn (string $body, int $offset) => $this->call('PUT', "/uploads/$token/files/0?offset=$offset", server: ['HTTP_ACCEPT' => 'application/json', 'HTTP_CONTENT_ENCODING' => 'gzip'], content: gzencode($body));
+
+        $packed(substr($page, 0, 1000), 0)->assertJson(['stored' => 1000]);
+        // More than announced is cut off, so a tiny file cannot fill the disk.
+        $packed(substr($page, 1000).str_repeat('x', 500000), 1000)->assertJson(['stored' => strlen($page)]);
+        $this->postJson("/uploads/$token/finish")->assertOk();
+
+        $this->assertSame($page, $this->live('club/index.html'));
+    }
+
     public function test_names_that_cannot_be_used(): void
     {
         $this->publish(['a/index.html' => 'one'], ['name' => 'Club', 'main' => 'index.html']);

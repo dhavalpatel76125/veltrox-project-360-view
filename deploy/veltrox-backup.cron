@@ -1,0 +1,4 @@
+# Copy to /etc/cron.d/veltrox-backup (use-vps-database.sh does this). Copies the database to Neon every 12 hours.
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+MAILTO=""
+20 3,15 * * * www-data cd /var/www/veltrox-projects && php8.3 artisan neon:backup >> storage/logs/neon-backup.log 2>&1

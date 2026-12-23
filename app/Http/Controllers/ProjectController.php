@@ -5,12 +5,9 @@ namespace App\Http\Controllers;
 use App\Models\Project;
 use App\Models\Version;
 use App\Services\Publisher;
-use App\Services\Remembered;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Pagination\Paginator;
-use Illuminate\Support\Arr;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -23,34 +20,27 @@ class ProjectController extends Controller
     {
         $search = $request->query('search');
         $search = is_string($search) ? Str::limit(trim($search), 100, '') : '';
-        $page = Paginator::resolveCurrentPage();
-        $list = Remembered::get('list:'.md5("$page|$search"), fn () => $this->list($search, $page));
-
-        // For example after the last project of the last page was deleted.
-        if ($page > $list['pages']['last']) {
-            return redirect($request->url().'?'.Arr::query([...$request->query(), 'page' => $list['pages']['last']]));
-        }
-
-        return Inertia::render('projects/index', ['search' => $search, ...$list]);
-    }
-
-    /** @return array<string, mixed> */
-    private function list(string $search, int $page): array
-    {
         $projects = Project::with('liveVersion.user')
             ->tap(fn (Builder $query) => $this->search($query, $search))
             ->latest('updated_at')
             ->orderByDesc('id')
-            ->paginate(self::PER_PAGE, page: $page);
+            ->paginate(self::PER_PAGE)
+            ->withQueryString();
 
-        return [
+        // For example after the last project of the last page was deleted.
+        if ($projects->currentPage() > $projects->lastPage()) {
+            return redirect($projects->url($projects->lastPage()));
+        }
+
+        return Inertia::render('projects/index', [
+            'search' => $search,
             'projects' => $projects->getCollection()->map(fn (Project $project) => [
                 'id' => $project->id,
                 'name' => $project->name,
                 'url' => $project->url(),
                 'disabled' => $project->isDisabled(),
                 'version' => $project->liveVersion ? $this->version($project->liveVersion) : null,
-            ])->all(),
+            ]),
             'pages' => [
                 'current' => $projects->currentPage(),
                 'last' => $projects->lastPage(),
@@ -58,7 +48,7 @@ class ProjectController extends Controller
                 'to' => $projects->lastItem() ?? 0,
                 'total' => $projects->total(),
             ],
-        ];
+        ]);
     }
 
     /** Every word must be in the name or the link. A pasted link works too. */
@@ -72,22 +62,18 @@ class ProjectController extends Controller
         }
     }
 
-    public function show(string $id): Response
+    public function show(Project $project): Response
     {
-        return Inertia::render('projects/show', Remembered::get("project:$id", function () use ($id) {
-            $project = Project::with('versions.user')->findOrFail($id);
-
-            return [
-                'project' => [
-                    'id' => $project->id,
-                    'name' => $project->name,
-                    'url' => $project->url(),
-                    'disabled' => $project->isDisabled(),
-                    'live_version_id' => $project->live_version_id,
-                ],
-                'versions' => $project->versions->sortByDesc('number')->map($this->version(...))->values()->all(),
-            ];
-        }));
+        return Inertia::render('projects/show', [
+            'project' => [
+                'id' => $project->id,
+                'name' => $project->name,
+                'url' => $project->url(),
+                'disabled' => $project->isDisabled(),
+                'live_version_id' => $project->live_version_id,
+            ],
+            'versions' => $project->versions()->with('user')->orderByDesc('number')->get()->map($this->version(...)),
+        ]);
     }
 
     public function makeLive(Project $project, Version $version, Publisher $publisher): RedirectResponse

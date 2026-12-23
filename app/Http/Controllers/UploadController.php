@@ -116,7 +116,12 @@ class UploadController extends Controller
         $upload = $this->findUpload($request, $token);
         abort_if($upload->expectedSize($index) === null, 404);
 
-        $stored = $upload->append($index, (int) $request->query('offset'), $request->getContent(true));
+        $body = $request->getContent(true);
+        if ($request->header('Content-Encoding') === 'gzip') {
+            stream_filter_append($body, 'zlib.inflate', STREAM_FILTER_READ, ['window' => 31]);
+        }
+
+        $stored = $upload->append($index, (int) $request->query('offset'), $body);
 
         return response()->json(['stored' => $stored]);
     }
